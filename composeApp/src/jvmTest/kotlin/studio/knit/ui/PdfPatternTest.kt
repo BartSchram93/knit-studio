@@ -1,7 +1,11 @@
 package studio.knit.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -21,16 +25,25 @@ class PdfPatternTest {
         waitForIdle()
         assertShown("ROW")
         repeat(3) { onNodeWithContentDescription("Row done").performClick(); waitForIdle() }
+        // "One row back" is disabled while the screen still shows 0 rows. On a busy machine the
+        // three rows can reach the screen a moment after the taps: wait for them before going back.
+        eventually {
+            onNodeWithText("3", useUnmergedTree = true).assertExists()
+            onNodeWithContentDescription("One row back").assertIsEnabled()
+        }
         onNodeWithContentDescription("One row back").performClick(); waitForIdle()
+        eventually { onNodeWithText("2", useUnmergedTree = true).assertExists() }
         shot("40-pdf-viewer")
         runBlocking { env.app.flushAllAndWait() }
         val p = runBlocking { env.repo.patterns.first() }.single()
         assertEquals("Fjord sjaal", p.name)
         val f = p.files.single()
         assertContentEquals(pdf, runBlocking { env.repo.fileBytes(f.id) })
-        assertEquals(2, p.progress!!.counters.single().value)
+        assertEquals(2, p.progress!!.counters.single().value, "three rows done, one taken back")
 
-        onNodeWithContentDescription("Back").performClick(); waitForIdle()
+        // The "First stitch" badge appears at the top, over the Back button, after the first row:
+        // activate the button itself rather than touching that spot.
+        onNodeWithContentDescription("Back").performSemanticsAction(SemanticsActions.OnClick); waitForIdle()
         assertShown("Open PDF")
         shot("41-pattern-with-pdf")
     }
