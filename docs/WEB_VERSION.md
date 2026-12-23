@@ -60,9 +60,21 @@ the version, e.g. `1.0.57 · Web`.
 | Expires after 7 days | yes, needs refreshing | no |
 | Row on the lock screen, widgets | yes | no (a website cannot) |
 | PDFs: view, read rows | PDFKit | pdf.js (Mozilla) |
-| Keep screen on while knitting | yes | when Safari allows it (Wake Lock) |
+| Keep screen on while knitting | yes | yes: Wake Lock plus a silent, invisible video as a reserve (see below) |
 | Haptic ticks | yes | no |
 | Export / backup | share sheet | share sheet (Save to Files, Mail, AirDrop…) |
+
+## Keeping the screen on
+
+While the row counter or Knit mode is open (and *Settings › Keep screen on while knitting* is on,
+the default), the web version keeps the screen awake in two ways at once on iPhone: it asks Safari
+for a wake lock, and it plays a tiny silent black video in a loop out of sight, which also keeps
+iOS awake. Both stop as soon as the counter is closed. Tested in the browser test, including after
+the app was put away and opened again; not yet tried on an iPhone.
+
+If the screen still turns off on the iPhone: *Settings › Display & Brightness › Auto-Lock ›
+Never* always works, but then the screen also stays on outside Knit Studio, so set it back (for
+example to 2 minutes) after knitting.
 
 ## First check on the iPhone
 
@@ -71,7 +83,9 @@ Before moving everything over, try this once in the Home Screen app:
 1. Create a pattern, type a name, count a few rows.
 2. Close the app fully (swipe it away) and open it again: is it all there?
 3. Restore the backup, open a PDF, add a yarn photo.
-4. Turn on flight mode and open the app: it should start.
+4. Open the row counter and leave the phone alone for longer than the Auto-Lock time: the screen
+   should stay on.
+5. Turn on flight mode and open the app: it should start.
 
 ## For developers
 
@@ -79,7 +93,7 @@ Before moving everything over, try this once in the Home Screen app:
   `composeApp/build/dist/wasmJs/productionExecutable/`.
 - Code: `shared/src/wasmJsMain` (SQLite driver, file store), `composeApp/src/wasmJsMain` (platform
   bridges, `main.kt`, and in `resources/` the page, `knit-web.js` storage, `sw.js` offline cache).
-- Browser test: `./gradlew :composeApp:jvmTest --tests studio.knit.ui.WebFixtureTest` writes a
+- Browser test: `./gradlew :composeApp:jvmTest --tests studio.knit.ui.WebFixtureTest --rerun` writes a
   backup with the phone apps' code; serve the site and run
   `node web-tests/e2e.cjs http://localhost:8765/ "composeApp/build/web-fixture/Knit Studio backup.knitbackup"`
   (needs `playwright`).

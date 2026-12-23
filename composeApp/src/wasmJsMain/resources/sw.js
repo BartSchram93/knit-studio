@@ -10,7 +10,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     // The core files; everything else (fonts, pdf.js) is cached the first time it is used.
-    await cache.addAll(['./', 'index.html', 'knit-web.js', 'sql-wasm.js', 'sql-wasm.wasm', 'composeApp.js', 'manifest.webmanifest', 'apple-touch-icon.png']);
+    await cache.addAll(['./', 'index.html', 'knit-web.js', 'sql-wasm.js', 'sql-wasm.wasm', 'composeApp.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'awake.mp4', 'awake.webm']);
     self.skipWaiting();
   })());
 });

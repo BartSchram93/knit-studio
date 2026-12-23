@@ -67,6 +67,41 @@ async function reopen(page) {
   await started(page);
 }
 
+// As on an iPhone that grants the wake lock: both the wake lock and the reserve video run while
+// knitting, come back after the app was away, and stop when leaving the counter.
+async function keepAwakeOnIphone(browser) {
+  const { devices } = require('playwright');
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, userAgent: devices['iPhone 13'].userAgent, hasTouch: true });
+  await ctx.grantPermissions(['screen-wake-lock'], { origin: new URL(BASE).origin });
+  const page = await ctx.newPage();
+  const state = () => page.evaluate(() => knit.awakeState());
+  const setVisible = (v) => page.evaluate((v) => {
+    Object.defineProperty(document, 'visibilityState', { value: v ? 'visible' : 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, v);
+  try {
+    await page.goto(BASE); await started(page);
+    let s = await state();
+    check(!s.wanted && !s.wakeLock && !s.video, 'iPhone: screen not held on the home screen');
+    await tap(page, 'New pattern', { role: 'button' });
+    const chooser = page.waitForEvent('filechooser', { timeout: 10000 });
+    await tap(page, 'PDF pattern');
+    await (await chooser).setFiles(path.join(path.dirname(BACKUP), 'pattern.pdf'));
+    await page.waitForTimeout(3000);
+    s = await state();
+    check(s.wanted && s.wakeLock && s.video, 'iPhone: wake lock and reserve video both on at the row counter');
+    await setVisible(false); await page.waitForTimeout(300);
+    await setVisible(true); await page.waitForTimeout(1500);
+    s = await state();
+    check(s.wanted && s.wakeLock && s.video, 'iPhone: both on again after the app was put away');
+    await page.mouse.click(22, 24); await page.waitForTimeout(1500);
+    s = await state();
+    check(!s.wanted && !s.wakeLock && !s.video, 'iPhone: both released after leaving the counter');
+  } finally {
+    await ctx.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, timezoneId: 'Europe/Brussels', acceptDownloads: true });
@@ -104,6 +139,9 @@ async function reopen(page) {
     await tap(page, 'Balaclava', { after: 1500 });
     await tap(page, 'Open PDF', { role: 'button', after: 4000 });
     check(!!(await find(page, 'Page 1', { role: 'img' })), 'PDF page drawn');
+    const awake = await page.evaluate(() => knit.awakeState());
+    // This browser refuses a wake lock, so the reserve (the silent video) has to do it.
+    check(awake.wanted && awake.video, 'screen kept on while counting rows (reserve video)');
     await shot(page, 'pdf');
 
     // 4. Count three rows, put the app away, reopen.
@@ -146,6 +184,7 @@ async function reopen(page) {
     await shot(page, 'offline');
     await ctx.setOffline(false);
     check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
+    await keepAwakeOnIphone(browser);
     console.log('All web checks passed.');
   } catch (e) {
     await shot(page, 'failure').catch(() => {});

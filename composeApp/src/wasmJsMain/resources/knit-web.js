@@ -289,21 +289,63 @@
   };
 
   // --- Keep the screen on while knitting ----------------------------------------------------
+  // First choice: the Wake Lock API. As a reserve, a tiny silent black video plays in a loop
+  // out of sight, which also keeps a phone awake (the trick NoSleep.js uses). On iPhone and iPad
+  // both run, because there a wake lock can be granted and still not hold in a Home Screen app;
+  // elsewhere the video only starts when the wake lock is refused.
+  const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let wakeLock = null;
   let wantAwake = false;
+  let video = null;
+  function startVideo() {
+    if (!video) {
+      video = document.createElement('video');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('muted', '');
+      video.muted = true;
+      video.loop = true;
+      video.setAttribute('aria-hidden', 'true');
+      video.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;z-index:-1;';
+      for (const [src, type] of [['awake.mp4', 'video/mp4'], ['awake.webm', 'video/webm']]) {
+        const s = document.createElement('source');
+        s.src = src; s.type = type;
+        video.appendChild(s);
+      }
+      document.body.appendChild(video);
+    }
+    const p = video.play();
+    if (p && p.catch) p.catch((e) => { knit.awakeError = String(e); });
+  }
+  function stopVideo() {
+    if (video) { video.pause(); video.remove(); video = null; }
+  }
   async function requestWake() {
-    if (!wantAwake || wakeLock || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+    if (!wantAwake || document.visibilityState !== 'visible') return;
+    if (isApple) startVideo();
+    if (wakeLock) return;
+    if (!navigator.wakeLock) { startVideo(); return; }
     try {
       wakeLock = await navigator.wakeLock.request('screen');
       wakeLock.addEventListener('release', () => { wakeLock = null; });
-    } catch (e) { wakeLock = null; }
+      if (!wantAwake) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    } catch (e) {
+      wakeLock = null;
+      startVideo();
+    }
   }
   knit.keepAwake = function (on) {
     wantAwake = on;
     if (on) requestWake();
-    else if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    else {
+      if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+      stopVideo();
+    }
   };
-  // The lock is dropped when the app is hidden; take it again when it comes back.
+  // What is keeping the screen on right now (for the browser test and for troubleshooting).
+  knit.awakeState = function () {
+    return { wanted: wantAwake, wakeLock: !!wakeLock, video: !!(video && !video.paused) };
+  };
+  // Both are dropped when the app is hidden; take them again when it comes back.
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWake(); });
 
   knit.started = function () {
