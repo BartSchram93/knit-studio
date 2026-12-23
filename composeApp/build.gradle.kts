@@ -25,6 +25,15 @@ kotlin {
         // (-lsqlite3); the test executables built by Gradle need it here.
         target.binaries.all { linkerOpts("-lsqlite3") }
     }
+    // The web version: the same app in the browser, added to the iPhone's Home Screen.
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs {
+        outputModuleName.set("composeApp")
+        browser {
+            commonWebpackConfig { outputFileName = "composeApp.js" }
+        }
+        binaries.executable()
+    }
 
     sourceSets {
         commonMain.dependencies {
@@ -59,6 +68,12 @@ kotlin {
             implementation(libs.pdfbox)
             implementation(libs.kotlinx.coroutines.swing)
         }
+        wasmJsMain.dependencies {
+            // Not bundled by webpack: copied next to the page by copyWebLibraries below.
+            // SQLite for the browser (MIT) and Mozilla's PDF reader (Apache 2.0).
+            implementation(npm("sql.js", "1.17.0"))
+            implementation(npm("pdfjs-dist", "5.4.296"))
+        }
         jvmTest.dependencies {
             // Headless UI tests and screenshots of the shared interface.
             @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
@@ -73,4 +88,34 @@ kotlin {
 compose.resources {
     packageOfResClass = "studio.knit.ui.res"
     generateResClass = always
+}
+
+// --- Web version -----------------------------------------------------------------------------
+
+/** Version shown in Settings › About of the web app; CI passes -PwebVersion=1.0.<build>. */
+val webVersion = (findProperty("webVersion") as String?) ?: "development build"
+
+/** sql.js and pdf.js are loaded by knit-web.js from files next to the page, so they work offline. */
+val copyWebLibraries by tasks.registering(Copy::class) {
+    dependsOn(rootProject.tasks.named("kotlinWasmNpmInstall"))
+    val modules = rootProject.layout.buildDirectory.dir("wasm/node_modules")
+    from(modules.map { it.file("sql.js/dist/sql-wasm.js") })
+    from(modules.map { it.file("sql.js/dist/sql-wasm.wasm") })
+    from(modules.map { it.file("pdfjs-dist/build/pdf.min.mjs") })
+    from(modules.map { it.file("pdfjs-dist/build/pdf.worker.min.mjs") })
+    // Their licences are published with the site.
+    from(modules.map { it.file("sql.js/LICENSE") }) { rename { "licenses/sql.js-LICENSE.txt" } }
+    from(modules.map { it.file("pdfjs-dist/LICENSE") }) { rename { "licenses/pdf.js-LICENSE.txt" } }
+    into(layout.buildDirectory.dir("generated/webLibraries"))
+}
+
+kotlin.sourceSets.named("wasmJsMain") { resources.srcDir(copyWebLibraries) }
+
+tasks.named<ProcessResources>("wasmJsProcessResources") {
+    // The version also names the offline cache, so each new build replaces the old files.
+    val version = webVersion
+    inputs.property("webVersion", version)
+    filesMatching(listOf("index.html", "sw.js")) {
+        filter { line -> line.replace("@KNIT_VERSION@", version) }
+    }
 }

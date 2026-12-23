@@ -16,6 +16,9 @@ kotlin {
     jvm()
     iosArm64()
     iosSimulatorArm64()
+    // The web app (wasm in the browser), for the home-screen version of Knit Studio.
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs { browser() }
 
     sourceSets {
         commonMain.dependencies {

@@ -26,3 +26,8 @@ iosApp/build/
 # OS
 .DS_Store
 dist/
+
+# Web browser test
+web-tests/out/
+web-tests/node_modules/
+web-tests/package*.json
