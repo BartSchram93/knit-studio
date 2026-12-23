@@ -22,6 +22,31 @@ jobs:
   build:
     uses: ./.github/workflows/build.yml
 
+  web:
+    name: Publish the web version (GitHub Pages)
+    # The web version lives at https://<owner>.github.io/knit-studio/ and updates itself on the
+    # phone the next time it is opened. Only main is published.
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: publish-web
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: Check the published site
+        run: |
+          sleep 10
+          curl -fsSL "${{ steps.deploy.outputs.page_url }}" | grep -q "Knit Studio" && echo "Web version online: ${{ steps.deploy.outputs.page_url }}"
+          curl -fsSLI -o /dev/null -w "sql-wasm.wasm: %{http_code} %{content_type}\n" "${{ steps.deploy.outputs.page_url }}sql-wasm.wasm"
+
   latest:
     name: Publish "latest" pre-release and AltStore source
     needs: build

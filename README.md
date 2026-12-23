@@ -48,6 +48,12 @@ One Kotlin Multiplatform codebase builds both apps.
 
 Details, known issues and the roadmap live in [docs/PROJECT.md](docs/PROJECT.md).
 
+## On iPhone without AltStore: the web version
+
+Open **https://bartschram93.github.io/knit-studio/** in Safari › Share › **Add to Home Screen**.
+It runs like an app, offline too, and never expires. No lock-screen row or widgets. Moving your
+patterns over and what is different: **[docs/WEB_VERSION.md](docs/WEB_VERSION.md)**.
+
 ## Install on iPhone
 
 Knit Studio installs on your own iPhone with **AltStore Classic** and a **free Apple ID**, using a
@@ -106,8 +112,9 @@ androidApp/    Android application shell (manifest, activity, icon)
 iosApp/        Xcode project and Swift entry point
 docs/          Research, product requirements, architecture, install guides, project log
 design/        Design system notes
-.github/       CI: tests, APKs, unsigned iOS IPA, "latest" pre-release, manual Release workflow
+.github/       CI: tests, APKs, unsigned iOS IPA, web version, "latest" pre-release, GitHub Pages
 scripts/       build-ios-ipa.sh — builds and checks the IPA for AltStore
+web-tests/     Browser test of the web version (Playwright)
 ```
 
 ## Documentation

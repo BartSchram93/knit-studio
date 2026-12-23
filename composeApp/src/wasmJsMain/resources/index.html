@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Knit Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <!-- Opened from the Home Screen it runs full screen, like an app. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Knit Studio">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#F8F1E7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17120F" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #F8F1E7; overscroll-behavior: none; }
+    @media (prefers-color-scheme: dark) { html, body { background: #17120F; } }
+    #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font: 17px -apple-system, system-ui, sans-serif; color: #6f6157; text-align: center; padding: 24px; box-sizing: border-box; }
+    #splash img { width: 88px; height: 88px; border-radius: 20px; margin-bottom: 18px; }
+    #splash .error { color: #a8402c; max-width: 420px; }
+  </style>
+</head>
+<body>
+  <div id="splash"><img src="apple-touch-icon.png" alt=""><div id="splash-text">Knit Studio</div></div>
+  <script>
+    globalThis.knit = { version: '@KNIT_VERSION@' };
+    // The newest version is fetched in the background and used the next time the app starts.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('offline cache unavailable', e)));
+    }
+    function knitFail(text) {
+      const t = document.getElementById('splash-text');
+      if (t) { t.className = 'error'; t.textContent = text; }
+    }
+    // Knit Studio needs a browser with WebAssembly garbage collection (Safari 18.2 / iOS 18.2 or later).
+    const wasmOk = typeof WebAssembly === 'object' && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]));
+    if (!wasmOk) knitFail('This browser is too old for Knit Studio. Please update iOS (18.2 or later) or use a current browser.');
+  </script>
+  <script src="sql-wasm.js"></script>
+  <script src="knit-web.js"></script>
+  <script>
+    if (wasmOk) {
+      knit.ready.then(() => {
+        const s = document.createElement('script');
+        s.src = 'composeApp.js';
+        s.onerror = () => knitFail('Knit Studio could not be loaded. Check the internet connection and open it again.');
+        document.body.appendChild(s);
+      }, (e) => {
+        // Never start without the stored data: that would look as if everything was gone.
+        knitFail('Your knitting data could not be opened, so Knit Studio did not start. Nothing has been deleted. Close the app fully and open it again. (' + e + ')');
+      });
+    }
+  </script>
+</body>
+</html>
