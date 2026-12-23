@@ -127,7 +127,11 @@ jobs:
         # Version 1.0.<build>, like the iPhone app; it also names the offline cache on the phone.
         run: ./gradlew :composeApp:wasmJsBrowserDistribution -PwebVersion=1.0.${{ github.run_number }}
       - name: Make a backup with the phone apps' code, for the browser test
-        run: ./gradlew :composeApp:jvmTest --tests studio.knit.ui.WebFixtureTest
+        # --rerun: the file is a side effect of the test, so a result from the build cache would
+        # leave it missing.
+        run: |
+          ./gradlew :composeApp:jvmTest --tests studio.knit.ui.WebFixtureTest --rerun
+          ls -la composeApp/build/web-fixture
       - name: Browser test (restore from the phone, PDF, row counter, backup)
         run: |
           npm install --no-save --prefix web-tests playwright@1.63.0

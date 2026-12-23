@@ -93,7 +93,7 @@ Before moving everything over, try this once in the Home Screen app:
   `composeApp/build/dist/wasmJs/productionExecutable/`.
 - Code: `shared/src/wasmJsMain` (SQLite driver, file store), `composeApp/src/wasmJsMain` (platform
   bridges, `main.kt`, and in `resources/` the page, `knit-web.js` storage, `sw.js` offline cache).
-- Browser test: `./gradlew :composeApp:jvmTest --tests studio.knit.ui.WebFixtureTest` writes a
+- Browser test: `./gradlew :composeApp:jvmTest --tests studio.knit.ui.WebFixtureTest --rerun` writes a
   backup with the phone apps' code; serve the site and run
   `node web-tests/e2e.cjs http://localhost:8765/ "composeApp/build/web-fixture/Knit Studio backup.knitbackup"`
   (needs `playwright`).
