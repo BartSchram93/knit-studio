@@ -1,7 +1,5 @@
 package studio.knit.ui.companion
 
-import androidx.compose.ui.graphics.graphicsLayer
-
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -19,10 +17,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -47,13 +46,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import studio.knit.companion.Position
 import studio.knit.companion.Track
 import studio.knit.companion.bump
 import studio.knit.companion.isComplete
+import studio.knit.companion.movePart
 import studio.knit.companion.overallProgress
 import studio.knit.companion.position
-import studio.knit.companion.movePart
 import studio.knit.companion.setPosition
 import studio.knit.companion.startProgress
 import studio.knit.companion.step
@@ -65,6 +65,9 @@ import studio.knit.model.Progress
 import studio.knit.model.ProjectNote
 import studio.knit.model.RowKind
 import studio.knit.model.Side
+import studio.knit.stats.dayKey
+import studio.knit.stats.logRows
+import studio.knit.stats.logRowsAt
 import studio.knit.stitch.StitchLibrary
 import studio.knit.ui.app.LocalApp
 import studio.knit.ui.app.LocalNav
@@ -98,13 +101,10 @@ import studio.knit.ui.components.Stepper
 import studio.knit.ui.components.SwitchRow
 import studio.knit.ui.components.pressable
 import studio.knit.ui.platform.KeepScreenOn
+import studio.knit.ui.platform.bottomSafeArea
 import studio.knit.ui.theme.Knit
 import studio.knit.util.newId
 import studio.knit.util.nowMillis
-import studio.knit.stats.dayKey
-import studio.knit.stats.logRowsAt
-import studio.knit.stats.logRows
-import kotlinx.coroutines.launch
 
 /**
  * Knitting mode. One big button moves to the next row; everything else — the instruction, the
@@ -257,7 +257,7 @@ fun KnitScreen(patternId: String) {
         }
 
         // The controls stay in thumb reach at the bottom.
-        Column(Modifier.fillMaxWidth().background(Knit.colors.surface).navigationBarsPadding().padding(horizontal = PagePadding, vertical = 12.dp)) {
+        Column(Modifier.fillMaxWidth().background(Knit.colors.surface).windowInsetsPadding(bottomSafeArea()).padding(horizontal = PagePadding, vertical = 12.dp)) {
             val fraction = if (track.repeats) (pos.rowIndex.toFloat() / track.length) else pos.done.toFloat() / track.length.coerceAtLeast(1)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ProgressBar(fraction, Modifier.weight(1f))

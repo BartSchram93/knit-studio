@@ -375,6 +375,28 @@
     }
   })();
 
+  // ---- Safe area (notch, status bar, home indicator) ----
+  // The browser only tells CSS about these, so a hidden probe element carries them as padding.
+  let probe = null;
+  knit.safeArea = function () {
+    // It hangs on <html>, not <body>: the app takes over the body and may replace what is in it.
+    if (!probe || !probe.isConnected) {
+      probe = document.createElement('div');
+      probe.id = 'knit-safe-area';
+      probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+        'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
+      document.documentElement.appendChild(probe);
+    }
+    const cs = getComputedStyle(probe);
+    return [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map((v) => parseFloat(v) || 0).join(',');
+  };
+  function safeAreaChanged() {
+    if (knit.onSafeArea) { try { knit.onSafeArea(); } catch (e) { console.error(e); } }
+  }
+  // Turning the phone moves the notch; iOS settles the values a moment after the resize event.
+  window.addEventListener('resize', () => { safeAreaChanged(); setTimeout(safeAreaChanged, 300); });
+  window.addEventListener('orientationchange', () => setTimeout(safeAreaChanged, 300));
+
   // Save at once when the app is put away or closed.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {

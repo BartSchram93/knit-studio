@@ -1,8 +1,6 @@
 package studio.knit.ui.chart
 
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -19,12 +17,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +51,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.math.max
+import kotlin.math.min
+import kotlinx.coroutines.launch
 import studio.knit.chart.cell
 import studio.knit.chart.rowNumber
 import studio.knit.chart.stitchNumber
@@ -70,12 +72,11 @@ import studio.knit.ui.components.MenuButton
 import studio.knit.ui.components.MenuItem
 import studio.knit.ui.components.pressable
 import studio.knit.ui.pattern.ColorDot
+import studio.knit.ui.platform.bottomSafeArea
 import studio.knit.ui.theme.Knit
 import studio.knit.util.newId
 import studio.knit.validate.Severity
 import studio.knit.validate.Validator
-import kotlin.math.max
-import kotlin.math.min
 
 /**
  * The chart editor. One finger draws with the current tool; two fingers always pan and zoom.
@@ -182,7 +183,7 @@ fun ChartEditorScreen(patternId: String, chartId: String, focusRow: Int, focusCo
         Text(hint, style = Knit.type.footnote, color = Knit.colors.secondaryLabel, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth().background(Knit.colors.background).padding(horizontal = 16.dp, vertical = 6.dp))
 
-        Column(Modifier.fillMaxWidth().background(Knit.colors.surface).navigationBarsPadding()) {
+        Column(Modifier.fillMaxWidth().background(Knit.colors.surface).windowInsetsPadding(bottomSafeArea())) {
             Box(Modifier.fillMaxWidth().height(0.6.dp).background(Knit.colors.separator))
             if (sel != null && state.tool == ChartTool.SELECT) SelectionBar(state)
             else PaletteBar(state, chart, library, onMore = { showPicker = true }, onAddColor = { showColors = true })

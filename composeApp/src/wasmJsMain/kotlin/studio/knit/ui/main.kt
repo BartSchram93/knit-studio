@@ -12,6 +12,7 @@ import studio.knit.data.KnitRepository
 import studio.knit.data.WebFileStore
 import studio.knit.data.webDriver
 import studio.knit.ui.app.AppContainer
+import studio.knit.ui.platform.followWebSafeArea
 import kotlin.js.Promise
 
 private fun jsReady(): Promise<JsAny?> = js("globalThis.knit.ready")
@@ -30,6 +31,8 @@ fun main() {
         val container = AppContainer(repo, initialSettings = repo.settingsNow())
         // When the app is put away, write pending edits first, then store the database.
         jsOnHide { scope.launch { container.flushAllAndWait(); jsSaveNow() } }
+        // Keep the bars clear of the notch and the iPhone home indicator.
+        followWebSafeArea()
         ComposeViewport(document.body!!) { App(container) }
         jsStarted()
     }

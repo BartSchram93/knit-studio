@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +32,7 @@ import studio.knit.ui.components.LocalBottomInset
 import studio.knit.ui.components.pressable
 import studio.knit.ui.home.HomeScreen
 import studio.knit.ui.library.LibraryScreen
+import studio.knit.ui.platform.safeArea
 import studio.knit.ui.settings.SettingsScreen
 import studio.knit.ui.theme.Knit
 import studio.knit.ui.tools.ToolsScreen
@@ -57,10 +57,11 @@ fun MainScreen() {
                 else -> SettingsScreen()
             }
         }
-        val insets = WindowInsets.safeDrawing.asPaddingValues()
+        val insets = safeArea().asPaddingValues()
+        val dir = LocalLayoutDirection.current
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Knit.colors.surface.copy(alpha = 0.97f))) {
             Box(Modifier.fillMaxWidth().height(0.6.dp).background(Knit.colors.separator))
-            Row(Modifier.fillMaxWidth().height(TAB_BAR_HEIGHT), horizontalArrangement = Arrangement.SpaceAround) {
+            Row(Modifier.fillMaxWidth().padding(start = insets.calculateLeftPadding(dir), end = insets.calculateRightPadding(dir)).height(TAB_BAR_HEIGHT), horizontalArrangement = Arrangement.SpaceAround) {
                 TABS.forEachIndexed { i, t ->
                     val on = i == tab
                     val color = if (on) Knit.colors.accent else Knit.colors.secondaryLabel
