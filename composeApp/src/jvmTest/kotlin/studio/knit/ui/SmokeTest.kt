@@ -63,7 +63,7 @@ class SmokeTest {
     }
 
     @Test fun tour() = knitUiTest(seed = ::seedLibrary) {
-        onNodeWithText("RECENT").assertExists()
+        onNodeWithText("Recently changed").assertExists()
         shot("03-home")
         tap("Patterns")
         shot("04-library")

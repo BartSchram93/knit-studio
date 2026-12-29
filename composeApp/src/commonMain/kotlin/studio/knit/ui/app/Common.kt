@@ -87,21 +87,23 @@ private val TILE_COLORS = listOf(0xFFC2603F, 0xFF6F9068, 0xFFC99332, 0xFF8C7BB8,
 
 fun categoryColor(category: Category): Color = Color(TILE_COLORS[category.ordinal % TILE_COLORS.size])
 
-/** The picture that represents a pattern in lists: its first chart, or a quiet category tile. */
+/**
+ * The picture that represents a pattern in lists: its first chart with something drawn on it,
+ * otherwise a ball of yarn in the pattern's yarn colour (or its category colour).
+ */
 @Composable
 fun PatternThumb(pattern: Pattern, library: StitchLibrary, size: Dp = 56.dp, modifier: Modifier = Modifier) {
-    val chart = pattern.charts.firstOrNull { it.cells.size == it.cols * it.rows }
+    // An empty grid of plain knit stitches says nothing about the pattern.
+    val chart = pattern.charts.firstOrNull { c -> c.cells.size == c.cols * c.rows && c.cells.any { it.stitch != "k" || it.color >= 0 } }
+    val tint = pattern.yarns.firstNotNullOfOrNull { it.colorArgb }?.let { Color(it.toInt()) } ?: categoryColor(pattern.category)
     Box(
-        modifier.size(size).clip(RoundedCornerShape(size * 0.2f)).background(if (chart != null) Knit.colors.chartPaper else categoryColor(pattern.category).copy(alpha = 0.16f)),
+        modifier.size(size).clip(RoundedCornerShape(size * 0.2f)).background(if (chart != null) Knit.colors.chartPaper else tint.copy(alpha = 0.18f)),
         contentAlignment = Alignment.Center,
     ) {
         if (chart != null) {
             ChartThumbnail(chart, library, Modifier.fillMaxSize().padding(size * 0.08f))
         } else {
-            Text(
-                pattern.category.label.take(1), style = Knit.type.title2.copy(fontSize = Knit.type.title2.fontSize * (size.value / 56f)),
-                color = categoryColor(pattern.category),
-            )
+            KIcon(Icons.Yarn, tint, size * 0.52f)
         }
     }
 }
