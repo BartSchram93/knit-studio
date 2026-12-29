@@ -5,6 +5,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollToNode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -35,9 +37,11 @@ class AchievementsUiTest {
     }
 
     @Test fun homeShowsLevelAndAchievementsScreenShowsBadges() = knitUiTest(seed = { history(it) }) { env ->
-        eventually { assertShown("Next:") }
+        // The level sits in one quiet row on the home screen and leads to the badges.
+        eventually { assertShown("days in a row") }
+        assertShown("Level ")
         shot("70-home-level")
-        tap("Tools"); tap("Achievements")
+        onAllNodesWithText("Level ", substring = true).onFirst().performClick(); waitForIdle()
         eventually { assertShown("badges earned") }
         shot("71-achievements")
         // A found hidden achievement and one still hidden.
