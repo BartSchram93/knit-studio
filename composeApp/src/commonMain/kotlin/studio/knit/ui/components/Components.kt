@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,11 +24,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -79,6 +77,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import studio.knit.ui.platform.bottomSafeArea
+import studio.knit.ui.platform.safeArea
 import studio.knit.ui.theme.Knit
 
 /** Extra space pages leave at the bottom (the tab bar, when visible). */
@@ -367,12 +367,14 @@ private fun TopBar(
     title: String, showTitle: Boolean, solid: Boolean, onBack: (() -> Unit)?, backLabel: String?,
     actions: @Composable RowScope.() -> Unit,
 ) {
-    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    val insets = safeArea().asPaddingValues()
+    val dir = LocalLayoutDirection.current
     val bg by animateColorAsState(if (solid) Knit.colors.background.copy(alpha = 0.96f) else Knit.colors.background.copy(alpha = 0f))
     val titleAlpha by animateFloatAsState(if (showTitle) 1f else 0f)
     Column(Modifier.fillMaxWidth().background(bg)) {
         Spacer(Modifier.height(insets.calculateTopPadding()))
-        Box(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 4.dp)) {
+        // Sideways on an iPhone the notch sits at one side: keep the buttons clear of it.
+        Box(Modifier.fillMaxWidth().padding(start = insets.calculateLeftPadding(dir), end = insets.calculateRightPadding(dir)).height(48.dp).padding(horizontal = 4.dp)) {
             if (onBack != null) {
                 Row(Modifier.align(Alignment.CenterStart).pressable(onClick = onBack).padding(end = 8.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.ChevronLeft, "Back", Modifier.padding(start = 6.dp).size(24.dp), Knit.colors.accent)
@@ -403,7 +405,7 @@ fun Page(
     overlay: @Composable BoxScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
-    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    val insets = safeArea().asPaddingValues()
     val dir = LocalLayoutDirection.current
     val scrolled by remember(state) { derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 24 } }
     val bottom = insets.calculateBottomPadding() + LocalBottomInset.current
@@ -435,7 +437,7 @@ fun FixedPage(
     background: Color = Knit.colors.background,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    val insets = safeArea().asPaddingValues()
     val dir = LocalLayoutDirection.current
     Column(Modifier.fillMaxSize().background(background)) {
         TopBar(title, showTitle = true, solid = true, onBack = onBack, backLabel = null, actions = actions)
@@ -476,7 +478,7 @@ fun Sheet(
 ) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = Knit.colors.background, dragHandle = null) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
+        Column(Modifier.fillMaxWidth().windowInsetsPadding(bottomSafeArea()).imePadding()) {
             Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(36.dp, 5.dp).clip(CircleShape).background(Knit.colors.tertiaryLabel.copy(alpha = 0.6f)))
             }

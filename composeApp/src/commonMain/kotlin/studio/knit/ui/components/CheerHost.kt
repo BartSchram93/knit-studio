@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -41,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import studio.knit.ui.app.Cheer
 import studio.knit.ui.app.LocalApp
+import studio.knit.ui.platform.safeArea
 import studio.knit.ui.theme.Knit
 
 /**
@@ -66,7 +65,7 @@ fun CheerHost() {
         delay(400)
         app.achievements.shown(current)
     }
-    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().windowInsetsPadding(safeArea()), contentAlignment = Alignment.TopCenter) {
         AnimatedVisibility(visible && current != null, enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut()) {
             val c = current ?: return@AnimatedVisibility
             Row(

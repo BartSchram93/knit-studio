@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Knit Studio</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <!-- Opened from the Home Screen it runs full screen, like an app. -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,10 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #F8F1E7; overscroll-behavior: none; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #F8F1E7; overscroll-behavior: none;
+      /* Feel like an app on iPhone: no grey flash on taps, no double-tap zoom. */
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%; touch-action: manipulation; }
     @media (prefers-color-scheme: dark) { html, body { background: #17120F; } }
     #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
       font: 17px -apple-system, system-ui, sans-serif; color: #6f6157; text-align: center; padding: 24px; box-sizing: border-box; }

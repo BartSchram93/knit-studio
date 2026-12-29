@@ -102,6 +102,52 @@ async function keepAwakeOnIphone(browser) {
   }
 }
 
+// As on an iPhone with a notch and a home indicator: the bars stay clear of both, also after
+// turning the phone. Chromium has no notch, so the safe-area values are given to the probe.
+async function safeAreaOnIphone(browser) {
+  const { devices } = require('playwright');
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, userAgent: devices['iPhone 13'].userAgent, hasTouch: true });
+  await ctx.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const st = document.createElement('style');
+      st.id = 'test-safe-area';
+      st.textContent = '#knit-safe-area { padding: 47px 0px 34px 0px !important; }';
+      document.head.appendChild(st);
+    });
+  });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(BASE); await started(page);
+    const sa = await page.evaluate(() => knit.safeArea());
+    check(sa === '47,0,34,0', 'iPhone: safe area read from the browser (' + sa + ')');
+    let home = await find(page, 'Home', { role: 'button', exact: true });
+    check(home && home.y + home.height <= H - 34 + 0.5, 'iPhone: tab bar sits above the home indicator (bottom ' + (home && Math.round(home.y + home.height)) + ')');
+    // The + in the top bar (the highest of the two "New pattern" buttons).
+    const topButton = async () => {
+      await find(page, 'New pattern', { role: 'button' });
+      const all = page.getByRole('button', { name: 'New pattern' });
+      const boxes = [];
+      for (let i = 0; i < await all.count(); i++) { const b = await all.nth(i).boundingBox(); if (b) boxes.push(b); }
+      return boxes.sort((a, b) => a.y - b.y)[0];
+    };
+    const plus = await topButton();
+    check(plus && plus.y >= 47, 'iPhone: top buttons sit below the status bar (top ' + (plus && Math.round(plus.y)) + ')');
+    await shot(page, 'iphone-safe-area');
+    // Turned sideways: the notch is on the left, the home indicator lower.
+    await page.evaluate(() => { document.getElementById('test-safe-area').textContent = '#knit-safe-area { padding: 0px 47px 21px 47px !important; }'; });
+    await page.setViewportSize({ width: H, height: W });
+    await page.waitForTimeout(1200);
+    check((await page.evaluate(() => knit.safeArea())) === '0,47,21,47', 'iPhone sideways: safe area followed');
+    const title = await find(page, 'Knit Studio', { exact: true });
+    check(title && title.x >= 47, 'iPhone sideways: content clear of the notch (left ' + (title && Math.round(title.x)) + ')');
+    const plusSideways = await topButton();
+    check(plusSideways && plusSideways.x + plusSideways.width <= H - 47 + 0.5, 'iPhone sideways: top buttons clear of the notch (right ' + (plusSideways && Math.round(plusSideways.x + plusSideways.width)) + ')');
+    await shot(page, 'iphone-sideways');
+  } finally {
+    await ctx.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, timezoneId: 'Europe/Brussels', acceptDownloads: true });
@@ -185,6 +231,7 @@ async function keepAwakeOnIphone(browser) {
     await ctx.setOffline(false);
     check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
     await keepAwakeOnIphone(browser);
+    await safeAreaOnIphone(browser);
     console.log('All web checks passed.');
   } catch (e) {
     await shot(page, 'failure').catch(() => {});

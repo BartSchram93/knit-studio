@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -83,6 +83,7 @@ import studio.knit.ui.components.Sheet
 import studio.knit.ui.components.SoftButton
 import studio.knit.ui.components.Stepper
 import studio.knit.ui.components.pressable
+import studio.knit.ui.platform.bottomSafeArea
 import studio.knit.ui.theme.Knit
 import studio.knit.util.newId
 import studio.knit.validate.Severity
@@ -239,7 +240,7 @@ fun SectionEditorScreen(patternId: String, sectionId: String, focusRowId: String
                         }
                     }
                 }
-            } else Spacer(Modifier.navigationBarsPadding())
+            } else Spacer(Modifier.windowInsetsPadding(bottomSafeArea()))
         }
     }
 

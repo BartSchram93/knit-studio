@@ -1,7 +1,5 @@
 package studio.knit.ui.pattern
 
-import studio.knit.stats.logRowsAt
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,10 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,10 +35,13 @@ import studio.knit.companion.startProgress
 import studio.knit.model.AttachedFile
 import studio.knit.model.Counter
 import studio.knit.model.Pattern
+import studio.knit.stats.logRows
+import studio.knit.stats.logRowsAt
 import studio.knit.ui.app.LocalApp
 import studio.knit.ui.app.LocalNav
 import studio.knit.ui.app.PatternEditor
 import studio.knit.ui.app.rememberHaptic
+import studio.knit.ui.companion.knitActivity
 import studio.knit.ui.components.EmptyState
 import studio.knit.ui.components.FixedPage
 import studio.knit.ui.components.IconBtn
@@ -50,9 +51,8 @@ import studio.knit.ui.components.MenuButton
 import studio.knit.ui.components.MenuItem
 import studio.knit.ui.components.pressable
 import studio.knit.ui.platform.KeepScreenOn
-import studio.knit.ui.companion.knitActivity
-import studio.knit.stats.logRows
 import studio.knit.ui.platform.PdfView
+import studio.knit.ui.platform.bottomSafeArea
 import studio.knit.ui.platform.rememberPlatformActions
 import studio.knit.ui.theme.Knit
 import studio.knit.util.nowMillis
@@ -121,7 +121,7 @@ fun PdfScreen(patternId: String, fileId: String) {
             }
         }
         // Row counter.
-        Column(Modifier.fillMaxWidth().background(Knit.colors.surface).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Column(Modifier.fillMaxWidth().background(Knit.colors.surface).windowInsetsPadding(bottomSafeArea()).padding(horizontal = 16.dp, vertical = 10.dp)) {
             pattern?.progress?.let { studio.knit.ui.companion.TodayLine(it, timer) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(

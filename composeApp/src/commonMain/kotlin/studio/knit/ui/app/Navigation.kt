@@ -7,11 +7,9 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +38,7 @@ import kotlinx.serialization.Serializable
 import studio.knit.ui.chart.ChartEditorScreen
 import studio.knit.ui.companion.KnitScreen
 import studio.knit.ui.pattern.PatternScreen
+import studio.knit.ui.platform.safeArea
 import studio.knit.ui.theme.Knit
 import studio.knit.ui.tools.ToolScreen
 import studio.knit.ui.written.SectionEditorScreen
@@ -112,7 +111,7 @@ private fun MessageBanner() {
         }
     }
     val shown = text ?: return
-    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    val insets = safeArea().asPaddingValues()
     Box(Modifier.fillMaxSize().padding(top = insets.calculateTopPadding() + 8.dp, start = 24.dp, end = 24.dp), contentAlignment = Alignment.TopCenter) {
         Box(
             Modifier.clip(RoundedCornerShape(22.dp)).background(if (Knit.colors.isDark) Color(0xFF3A3A3C) else Color(0xF21C1C1E))
